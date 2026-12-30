@@ -3,7 +3,6 @@ package com.tracecraft.app
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import com.tracecraft.app.TraceCraftApplication
 import com.tracecraft.app.presentation.navigation.TraceCraftApp
 import com.tracecraft.app.ui.theme.TraceCraftTheme
 

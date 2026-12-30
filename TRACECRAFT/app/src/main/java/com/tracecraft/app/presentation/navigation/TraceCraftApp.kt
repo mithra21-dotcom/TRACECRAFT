@@ -1,15 +1,14 @@
 package com.tracecraft.app.presentation.navigation
 
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.MenuBook
-import androidx.compose.material.icons.automirrored.outlined.MenuBook
-import androidx.compose.material.icons.filled.Calculate
-import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.outlined.Calculate
-import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -21,19 +20,23 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.tracecraft.app.di.AppContainer
-import com.tracecraft.app.presentation.calculator.CalculatorScreen
-import com.tracecraft.app.presentation.calculator.CalculatorViewModel
-import com.tracecraft.app.presentation.dashboard.DashboardScreen
-import com.tracecraft.app.presentation.dashboard.DashboardViewModel
-import com.tracecraft.app.presentation.guide.GuideScreen
-import com.tracecraft.app.presentation.history.HistoryScreen
-import com.tracecraft.app.presentation.history.HistoryViewModel
+import com.tracecraft.app.presentation.home.CommunityCategory
+import com.tracecraft.app.presentation.home.CommunityCategoryScreen
+import com.tracecraft.app.presentation.home.HomeScreen
+import com.tracecraft.app.presentation.onboarding.OnboardingScreen
+import com.tracecraft.app.presentation.onboarding.OnboardingViewModel
+import com.tracecraft.app.presentation.splash.SplashScreen
+
+private object Route {
+    const val SPLASH = "splash"
+    const val ONBOARDING = "onboarding"
+    const val HOME = "home"
+}
 
 private data class AppDestination(
     val route: String,
@@ -42,85 +45,99 @@ private data class AppDestination(
     val selectedIcon: ImageVector,
 )
 
-private object Route {
-    const val HOME = "home"
-    const val CALCULATE = "calculate"
-    const val HISTORY = "history"
-    const val GUIDE = "guide"
-}
-
 private val destinations = listOf(
     AppDestination(Route.HOME, "Home", Icons.Outlined.Home, Icons.Filled.Home),
-    AppDestination(Route.CALCULATE, "Calculate", Icons.Outlined.Calculate, Icons.Filled.Calculate),
-    AppDestination(Route.HISTORY, "History", Icons.Outlined.History, Icons.Filled.History),
-    AppDestination(Route.GUIDE, "Guide", Icons.AutoMirrored.Outlined.MenuBook, Icons.AutoMirrored.Filled.MenuBook),
-)
+) + CommunityCategory.entries.map { category ->
+    AppDestination(category.route, category.label, category.icon, category.icon)
+}
 
 @Composable
 fun TraceCraftApp(container: AppContainer) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
+    val showNavigationBar = destinations.any { it.route == currentRoute }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
-            NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
-                destinations.forEach { destination ->
-                    val selected = currentRoute == destination.route
-                    NavigationBarItem(
-                        selected = selected,
-                        onClick = {
-                            navController.navigate(destination.route) {
-                                popUpTo(navController.graph.findStartDestination().id) {
-                                    saveState = true
+            if (showNavigationBar) {
+                NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
+                    destinations.forEach { destination ->
+                        val selected = currentRoute == destination.route
+                        NavigationBarItem(
+                            selected = selected,
+                            onClick = {
+                                navController.navigate(destination.route) {
+                                    popUpTo(Route.HOME) {
+                                        saveState = true
+                                    }
+                                    launchSingleTop = true
+                                    restoreState = true
                                 }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
-                        },
-                        icon = {
-                            androidx.compose.material3.Icon(
-                                imageVector = if (selected) destination.selectedIcon else destination.icon,
-                                contentDescription = destination.label,
-                            )
-                        },
-                        label = { Text(destination.label) },
-                    )
+                            },
+                            icon = {
+                                Icon(
+                                    imageVector = if (selected) {
+                                        destination.selectedIcon
+                                    } else {
+                                        destination.icon
+                                    },
+                                    contentDescription = destination.label,
+                                )
+                            },
+                            label = { Text(destination.label) },
+                        )
+                    }
                 }
             }
         },
     ) { innerPadding ->
         NavHost(
             navController = navController,
-            startDestination = Route.HOME,
+            startDestination = Route.SPLASH,
             modifier = Modifier.padding(innerPadding),
+            enterTransition = {
+                fadeIn(tween(360)) + slideInHorizontally(
+                    initialOffsetX = { it / 14 },
+                    animationSpec = tween(360),
+                )
+            },
+            exitTransition = { fadeOut(tween(240)) },
         ) {
+            composable(Route.SPLASH) {
+                SplashScreen {
+                    val nextRoute = if (container.onboardingRepository.hasCompletedOnboarding()) {
+                        Route.HOME
+                    } else {
+                        Route.ONBOARDING
+                    }
+                    navController.navigate(nextRoute) {
+                        popUpTo(Route.SPLASH) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                }
+            }
+            composable(Route.ONBOARDING) {
+                val viewModel: OnboardingViewModel = viewModel(factory = container.viewModelFactory)
+                OnboardingScreen(viewModel) {
+                    navController.navigate(Route.HOME) {
+                        popUpTo(Route.ONBOARDING) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                }
+            }
             composable(Route.HOME) {
-                val viewModel: DashboardViewModel = viewModel(factory = container.viewModelFactory)
-                val state by viewModel.uiState.collectAsStateWithLifecycle()
-                DashboardScreen(
-                    state = state,
-                    onStartPlanning = { navController.navigate(Route.CALCULATE) },
-                )
+                HomeScreen { category ->
+                    navController.navigate(category.route) {
+                        launchSingleTop = true
+                    }
+                }
             }
-            composable(Route.CALCULATE) {
-                val viewModel: CalculatorViewModel = viewModel(factory = container.viewModelFactory)
-                val state by viewModel.uiState.collectAsStateWithLifecycle()
-                CalculatorScreen(
-                    state = state,
-                    onRoofAreaChanged = viewModel::onRoofAreaChanged,
-                    onRainfallChanged = viewModel::onRainfallChanged,
-                    onCalculate = viewModel::calculate,
-                )
-            }
-            composable(Route.HISTORY) {
-                val viewModel: HistoryViewModel = viewModel(factory = container.viewModelFactory)
-                val state by viewModel.uiState.collectAsStateWithLifecycle()
-                HistoryScreen(state)
-            }
-            composable(Route.GUIDE) {
-                GuideScreen()
+            CommunityCategory.entries.forEach { category ->
+                composable(category.route) {
+                    CommunityCategoryScreen(category)
+                }
             }
         }
     }

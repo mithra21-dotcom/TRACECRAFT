@@ -1,6 +1,6 @@
 # TRACECRAFT
 
-Native rainwater collection planner built with Kotlin, Jetpack Compose, and Material 3. It includes a harvest estimator, a saved estimate dashboard/history, and planning guidance.
+Native lost-and-found and missing-pet community app built with Kotlin, Jetpack Compose, and Material 3. A custom animated splash leads into a first-run introduction for lost items, found items, and missing pets. Onboarding completion is stored on-device.
 
 ## Requirements
 
@@ -25,27 +25,23 @@ On macOS or Linux:
 
 The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
 
-## Project structure
+## Architecture and project structure
 
 ```text
 TRACECRAFT/
 ├── app/
 │   └── src/main/
 │       ├── java/com/tracecraft/app/
-│       │   ├── data/repository/        # Local SharedPreferences-backed storage
-│       │   ├── di/                     # App container and ViewModel factory
-│       │   ├── domain/
-│       │   │   ├── model/
-│       │   │   ├── repository/         # Repository contracts
-│       │   │   └── usecase/
-│       │   ├── presentation/
-│       │   │   ├── calculator/
-│       │   │   ├── components/         # Reusable Compose UI
-│       │   │   ├── dashboard/
-│       │   │   ├── guide/
-│       │   │   ├── history/
-│       │   │   └── navigation/
-│       │   ├── ui/theme/               # Material 3 palette and typography
+│       │   │   ├── data/repository/    # Local onboarding preferences
+│       │   │   ├── di/                 # App container and ViewModel factory
+│       │   │   ├── domain/repository/  # Onboarding persistence contract
+│       │   │   ├── presentation/
+│       │   │   │   ├── components/     # Shared logo and responsive layout
+│       │   │   │   ├── home/
+│       │   │   │   ├── navigation/
+│       │   │   │   ├── onboarding/    # First-run flow and UI state
+│       │   │   │   └── splash/        # Animated brand introduction
+│       │   │   └── ui/theme/           # Material 3 palette and typography
 │       │   ├── MainActivity.kt
 │       │   └── TraceCraftApplication.kt
 │       └── AndroidManifest.xml
@@ -55,5 +51,3 @@ TRACECRAFT/
 ├── gradle.properties
 └── settings.gradle.kts
 ```
-
-The calculator estimates harvestable water as roof area × rainfall × 0.8. Estimates are saved locally on the device.

@@ -4,6 +4,7 @@ import androidx.compose.ui.graphics.Color
 
 val TraceBlue = Color(0xFF1769E0)
 val TraceBlueDark = Color(0xFF0D4FAF)
+val TraceBlueDeep = Color(0xFF102E68)
 val TraceBlueTint = Color(0xFFE8F1FF)
 val TraceInk = Color(0xFF172B4D)
 val TraceMuted = Color(0xFF64748B)
