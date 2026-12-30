@@ -1,6 +1,6 @@
 # TRACECRAFT
 
-Native Android application built with Kotlin and Jetpack Compose.
+Native rainwater collection planner built with Kotlin, Jetpack Compose, and Material 3. It includes a harvest estimator, a saved estimate dashboard/history, and planning guidance.
 
 ## Requirements
 
@@ -32,8 +32,22 @@ TRACECRAFT/
 ├── app/
 │   └── src/main/
 │       ├── java/com/tracecraft/app/
+│       │   ├── data/repository/        # Local SharedPreferences-backed storage
+│       │   ├── di/                     # App container and ViewModel factory
+│       │   ├── domain/
+│       │   │   ├── model/
+│       │   │   ├── repository/         # Repository contracts
+│       │   │   └── usecase/
+│       │   ├── presentation/
+│       │   │   ├── calculator/
+│       │   │   ├── components/         # Reusable Compose UI
+│       │   │   ├── dashboard/
+│       │   │   ├── guide/
+│       │   │   ├── history/
+│       │   │   └── navigation/
+│       │   ├── ui/theme/               # Material 3 palette and typography
 │       │   ├── MainActivity.kt
-│       │   └── ui/TraceCraftApp.kt
+│       │   └── TraceCraftApplication.kt
 │       └── AndroidManifest.xml
 ├── build.gradle.kts
 ├── gradle/
@@ -41,3 +55,5 @@ TRACECRAFT/
 ├── gradle.properties
 └── settings.gradle.kts
 ```
+
+The calculator estimates harvestable water as roof area × rainfall × 0.8. Estimates are saved locally on the device.

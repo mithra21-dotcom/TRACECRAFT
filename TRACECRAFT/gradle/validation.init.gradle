@@ -1,0 +1,8 @@
+gradle.beforeProject { project ->
+    def buildRoot = System.getenv("TRACECRAFT_BUILD_ROOT")
+    if (buildRoot != null && !buildRoot.isEmpty()) {
+        project.layout.buildDirectory.set(
+            new File(buildRoot, project.path.replace(':', '_'))
+        )
+    }
+}
