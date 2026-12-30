@@ -2,14 +2,14 @@ package com.tracecraft.app.presentation.navigation
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.outlined.Calculate
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.MenuBook
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -53,7 +53,7 @@ private val destinations = listOf(
     AppDestination(Route.HOME, "Home", Icons.Outlined.Home, Icons.Filled.Home),
     AppDestination(Route.CALCULATE, "Calculate", Icons.Outlined.Calculate, Icons.Filled.Calculate),
     AppDestination(Route.HISTORY, "History", Icons.Outlined.History, Icons.Filled.History),
-    AppDestination(Route.GUIDE, "Guide", Icons.Outlined.MenuBook, Icons.Filled.MenuBook),
+    AppDestination(Route.GUIDE, "Guide", Icons.AutoMirrored.Outlined.MenuBook, Icons.AutoMirrored.Filled.MenuBook),
 )
 
 @Composable
