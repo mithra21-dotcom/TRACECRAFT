@@ -9,6 +9,7 @@ import androidx.compose.material.icons.outlined.Calculate
 import androidx.compose.material.icons.outlined.WaterDrop
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.tracecraft.app.presentation.components.CalculationCard
 import com.tracecraft.app.presentation.components.EmptyStateCard
 import com.tracecraft.app.presentation.components.MetricCard
